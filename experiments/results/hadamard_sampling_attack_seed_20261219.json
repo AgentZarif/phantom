@@ -1,0 +1,16 @@
+{
+  "experiment": "hadamard_sampling_ml",
+  "function_ensemble": "uniform random Boolean truth table",
+  "multipliers": [1, 2, 3],
+  "recipient_decoder": "full-spectrum maximum likelihood after f disclosure",
+  "results": [
+    {"dimension":16,"mean_beta_max":0.904375,"median_beta_max":0.9375,"ml_success":{"12":0.71,"4":0.545,"8":0.655},"n":4,"q95_beta_max":1.0,"trials":200},
+    {"dimension":32,"mean_beta_max":0.795,"median_beta_max":0.7812499999999998,"ml_success":{"10":0.9,"15":0.975,"5":0.69},"n":5,"q95_beta_max":0.9374999999999998,"trials":200},
+    {"dimension":64,"mean_beta_max":0.77818359375,"median_beta_max":0.78125,"ml_success":{"12":0.95,"18":1.0,"6":0.745},"n":6,"q95_beta_max":0.8361328124999999,"trials":200},
+    {"dimension":128,"mean_beta_max":0.751240234375,"median_beta_max":0.7519531249999999,"ml_success":{"14":0.985,"21":1.0,"7":0.745},"n":7,"q95_beta_max":0.799951171875,"trials":200},
+    {"dimension":256,"mean_beta_max":0.72927490234375,"median_beta_max":0.728515625,"ml_success":{"16":0.965,"24":1.0,"8":0.685},"n":8,"q95_beta_max":0.75986328125,"trials":200}
+  ],
+  "seed": 20261219,
+  "splitter_measurement": "Hadamard basis, independently on each copy",
+  "warning": "Finite-size evidence only; decoder uses exponential classical computation."
+}
