@@ -1,17 +1,31 @@
-# Experiment status
+# Experiment and proof status
 
-## Baseline implementation — 19 December 2026
+## State primitives
 
-The CPU reference module implements dense H tensor n construction, binary-phase state preparation, honest inverse decoding, and decoded measurement probabilities.
+The CPU reference package implements dense Hadamard construction, binary-phase state preparation, honest inverse decoding, and decoded measurement probabilities.
 
-## Hadamard-sampling attack candidate — 20–23 December 2026
+## Hadamard-sampling attack
 
-A splitter measures every input copy in the fixed Hadamard basis before learning f, broadcasts all classical outcomes to each recipient, and lets recipients run the same full-description maximum-likelihood decoder after f is disclosed.
+A splitter measures each ciphertext copy in the fixed Hadamard basis before learning f, broadcasts the outcomes to all recipients, and lets each recipient run the same full-description maximum-likelihood decoder after f is disclosed.
 
-The exact Born distribution and conditional Bhattacharyya/union-bound error lemma are in docs/attacks/hadamard-sampling-ml.md. The implementation is in src/phantom/attacks.py. Tests compare the formula with direct state-vector Born probabilities, verify a bent-function counterexample to any deterministic overlap bound below one, check the overlap transform against its direct definition, and verify the exact total-variation identity for the first coordinate shift.
+The exact Born distribution and pairwise Bhattacharyya error bound are in docs/attacks/hadamard-sampling-ml.md. The attack implementation is in src/phantom/attacks.py.
 
-A first-moment calculation is in docs/theory/random-function-shift-overlap.md. For every fixed nonzero shift, the expected overlap tends to 2/pi. This does not bound the maximum over all nonzero shifts, which remains the central proof obligation.
+## Mathematical derivations
 
-Finite-size random-truth-table experiments currently cover n=4 through n=17. The observed median maximum overlap decreases toward approximately 0.64; ML recovery was observed in all trials at t=2n for n=5 through n=17 in the updated batches, but these trial counts are modest and cannot establish an asymptotic success probability. The decoder is exponential and does not establish an efficient attack against a compact-key QPT instantiation.
+- Exact restriction identity: each fixed-shift overlap is the total variation distance between the Walsh-power spectra of two independent random sign restrictions.
+- First moment: the expected fixed-shift overlap tends to 2/pi.
+- Concentration: a Euclidean Lipschitz bound of sqrt(2/m), combined with Hamming-cube isoperimetry, gives a fixed-shift tail of exp(-Omega(m epsilon^4)).
+- Maximum: a union bound over the 2^n-1 shifts yields beta_max bounded below 1 with probability 1-o(1), for every fixed threshold rho>2/pi.
+- Attack consequence: the uniform random full-truth-table strong game is attacked with O(n) copies and success 1-o(1), using an exponential-time recipient decoder.
 
-The local suite passes 12 tests. No high-probability maximum-overlap theorem, full literature audit, or efficient keyed-family decoder has been established.
+The proof draft is in docs/theory/maximum-overlap-concentration.md. It requires independent mathematical review and novelty audit.
+
+## Numerical experiments
+
+Reproducible random-truth-table simulations cover n=4 through n=17. They record maximum overlap, fixed-shift overlap, average-shift overlap, and observed ML success. The n=15..17 batch contains only 10 trials per size and is diagnostic only. Observed finite-sample success of 1.0 is not a zero-error theorem.
+
+## Limitations
+
+The random truth table has 2^n bits, and the current recipient decoder is exponential in n. No efficient compact-key PRF attack, no QPT lower bound, and no practical encryption scheme has been established.
+
+Local tests: 13 passed. The GitHub Actions workflow should be checked after the latest code and test updates.
