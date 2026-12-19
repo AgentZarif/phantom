@@ -35,6 +35,7 @@ def test_fourier_power_spectrum_and_parseval_for_constant_function():
 
 
 def test_bent_function_has_uniform_spectrum_and_unit_overlaps():
+    # f(y0,y1)=y0*y1 is a bent Boolean function on two bits.
     def bent(y: int) -> int:
         return ((y >> 0) & 1) & ((y >> 1) & 1)
 
@@ -71,3 +72,19 @@ def test_sampling_and_validation():
         ml_decode_hadamard_outcomes(2, [], lambda y: 0)
     with pytest.raises(ValueError):
         shift_bhattacharyya_overlaps(np.array([0.2, 0.2]))
+
+
+def test_shift_overlap_is_tv_between_restriction_spectra():
+    n = 4
+    rng = np.random.default_rng(123)
+    truth_table = rng.integers(0, 2, size=1 << n, dtype=np.int8)
+
+    def f(y: int) -> int:
+        return int(truth_table[y])
+
+    q_full = fourier_power_spectrum(n, f)
+    beta = shift_bhattacharyya_overlaps(q_full)[1]
+    q_zero = fourier_power_spectrum(n - 1, lambda y: int(truth_table[2 * y]))
+    q_one = fourier_power_spectrum(n - 1, lambda y: int(truth_table[2 * y + 1]))
+    total_variation = 0.5 * np.abs(q_zero - q_one).sum()
+    assert np.isclose(beta, total_variation, atol=1e-12)
