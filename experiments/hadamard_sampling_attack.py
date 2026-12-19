@@ -22,9 +22,9 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from phantom.attacks import (  # noqa: E402
     fourier_power_spectrum,
-    max_nontrivial_shift_overlap,
     ml_decode_hadamard_outcomes,
     sample_hadamard_outcomes,
+    shift_bhattacharyya_overlaps,
 )
 
 
@@ -35,19 +35,24 @@ def run_experiment(
     results = []
 
     for n in n_values:
-        dimension = 1 << n
-        success_by_t = {n * multiplier: 0 for multiplier in multipliers}
-        overlaps = []
+        d = 1 << n
+        success_by_t = {n * m: 0 for m in multipliers}
+        max_overlaps = []
+        fixed_shift_overlaps = []
+        average_shift_overlaps = []
 
         for _ in range(trials):
-            f_table = rng.integers(0, 2, size=dimension, dtype=np.int8)
+            f_table = rng.integers(0, 2, size=d, dtype=np.int8)
 
             def f(y: int, table=f_table) -> int:
                 return int(table[y])
 
             q = fourier_power_spectrum(n, f)
-            overlaps.append(max_nontrivial_shift_overlap(q))
-            x = int(rng.integers(dimension))
+            all_overlaps = shift_bhattacharyya_overlaps(q)[1:]
+            max_overlaps.append(float(np.max(all_overlaps)))
+            fixed_shift_overlaps.append(float(all_overlaps[0]))
+            average_shift_overlaps.append(float(np.mean(all_overlaps)))
+            x = int(rng.integers(d))
             max_t = max(success_by_t)
             outcomes = sample_hadamard_outcomes(n, x, f, max_t, rng)
 
@@ -58,11 +63,16 @@ def run_experiment(
         results.append(
             {
                 "n": n,
-                "dimension": dimension,
+                "dimension": d,
                 "trials": trials,
-                "mean_beta_max": float(np.mean(overlaps)),
-                "median_beta_max": float(np.median(overlaps)),
-                "q95_beta_max": float(np.quantile(overlaps, 0.95)),
+                "mean_beta_max": float(np.mean(max_overlaps)),
+                "median_beta_max": float(np.median(max_overlaps)),
+                "q95_beta_max": float(np.quantile(max_overlaps, 0.95)),
+                "mean_fixed_shift_beta": float(np.mean(fixed_shift_overlaps)),
+                "sd_fixed_shift_beta": (
+                    float(np.std(fixed_shift_overlaps, ddof=1)) if trials > 1 else 0.0
+                ),
+                "mean_average_shift_beta": float(np.mean(average_shift_overlaps)),
                 "ml_success": {
                     str(t): success_by_t[t] / trials for t in success_by_t
                 },
@@ -77,9 +87,7 @@ def run_experiment(
         "recipient_decoder": "full-spectrum maximum likelihood after f disclosure",
         "multipliers": multipliers,
         "results": results,
-        "warning": (
-            "Finite-size evidence only; decoder uses exponential classical computation."
-        ),
+        "warning": "Finite-size evidence only; decoder uses exponential classical computation.",
     }
 
 
@@ -95,7 +103,7 @@ def main() -> None:
     if (
         args.trials <= 0
         or any(n < 1 for n in args.n)
-        or any(multiplier <= 0 for multiplier in args.multipliers)
+        or any(m <= 0 for m in args.multipliers)
     ):
         parser.error("n, trials, and multipliers must be positive")
 
