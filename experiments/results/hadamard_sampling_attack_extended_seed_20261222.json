@@ -1,0 +1,16 @@
+{
+  "experiment":"hadamard_sampling_ml",
+  "function_ensemble":"uniform random Boolean truth table",
+  "multipliers":[1,2,3],
+  "recipient_decoder":"full-spectrum maximum likelihood after f disclosure",
+  "results":[
+    {"dimension":1024,"mean_average_shift_beta":0.6380559494301953,"mean_beta_max":0.6912745157877604,"mean_fixed_shift_beta":0.6367813110351562,"median_beta_max":0.6938018798828125,"ml_success":{"10":0.9666666666666667,"20":1.0,"30":1.0},"n":10,"q95_beta_max":0.7092926025390625,"sd_fixed_shift_beta":0.01773768223548266,"trials":30},
+    {"dimension":2048,"mean_average_shift_beta":0.6360676173918449,"mean_beta_max":0.6756055196126302,"mean_fixed_shift_beta":0.6380421956380208,"median_beta_max":0.6742610931396484,"ml_success":{"11":0.8,"22":1.0,"33":1.0},"n":11,"q95_beta_max":0.6842903137207031,"sd_fixed_shift_beta":0.012132841573154904,"trials":30},
+    {"dimension":4096,"mean_average_shift_beta":0.6366154299570285,"mean_beta_max":0.6654080073038737,"mean_fixed_shift_beta":0.6371211369832357,"median_beta_max":0.6672687530517578,"ml_success":{"12":0.7333333333333333,"24":1.0,"36":1.0},"n":12,"q95_beta_max":0.6732444286346435,"sd_fixed_shift_beta":0.008448907520280052,"trials":30},
+    {"dimension":8192,"mean_average_shift_beta":0.6364352776842889,"mean_beta_max":0.658193818728129,"mean_fixed_shift_beta":0.6374385754267373,"median_beta_max":0.6574488878250122,"ml_success":{"13":0.7333333333333333,"26":1.0,"39":1.0},"n":13,"q95_beta_max":0.6639721870422362,"sd_fixed_shift_beta":0.006413186786289114,"trials":30},
+    {"dimension":16384,"mean_average_shift_beta":0.6370576291766429,"mean_beta_max":0.6529400229454041,"mean_fixed_shift_beta":0.6368220170338948,"median_beta_max":0.6533885598182678,"ml_success":{"14":0.5666666666666667,"28":1.0,"42":1.0},"n":14,"q95_beta_max":0.6561304479837418,"sd_fixed_shift_beta":0.004272776017648848,"trials":30}
+  ],
+  "seed":20261222,
+  "splitter_measurement":"Hadamard basis, independently on each copy",
+  "warning":"Finite-size evidence only; decoder uses exponential classical computation."
+}
