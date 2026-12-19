@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phantom-quantum-crypto"
+version = "0.1.1"
+description = "Small-instance research tools for binary-phase cloning games"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
+
+[project.optional-dependencies]
+sdp = ["cvxpy>=1.4", "clarabel>=0.7", "scs>=3.2"]
+dev = ["pytest>=7.4", "ruff>=0.4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
