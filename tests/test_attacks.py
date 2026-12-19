@@ -84,7 +84,42 @@ def test_shift_overlap_is_tv_between_restriction_spectra():
 
     q_full = fourier_power_spectrum(n, f)
     beta = shift_bhattacharyya_overlaps(q_full)[1]
-    q_zero = fourier_power_spectrum(n - 1, lambda y: int(truth_table[2 * y]))
-    q_one = fourier_power_spectrum(n - 1, lambda y: int(truth_table[2 * y + 1]))
+    q_zero = fourier_power_spectrum(
+        n - 1, lambda y: int(truth_table[2 * y])
+    )
+    q_one = fourier_power_spectrum(
+        n - 1, lambda y: int(truth_table[2 * y + 1])
+    )
     total_variation = 0.5 * np.abs(q_zero - q_one).sum()
     assert np.isclose(beta, total_variation, atol=1e-12)
+
+
+def test_tv_overlap_has_the_claimed_euclidean_lipschitz_bound():
+    n = 5
+    m = 1 << (n - 1)
+    rng = np.random.default_rng(20261224)
+
+    def beta_from_pair(first: np.ndarray, second: np.ndarray) -> float:
+        q_first = fourier_power_spectrum(
+            n - 1, lambda y: int(first[y] < 0)
+        )
+        q_second = fourier_power_spectrum(
+            n - 1, lambda y: int(second[y] < 0)
+        )
+        return float(0.5 * np.abs(q_first - q_second).sum())
+
+    for _ in range(100):
+        first = rng.choice(np.array([-1, 1]), size=m)
+        second = rng.choice(np.array([-1, 1]), size=m)
+        first_prime = rng.choice(np.array([-1, 1]), size=m)
+        second_prime = rng.choice(np.array([-1, 1]), size=m)
+        lhs = abs(
+            beta_from_pair(first, second)
+            - beta_from_pair(first_prime, second_prime)
+        )
+        distance = np.sqrt(
+            np.sum((first - first_prime) ** 2)
+            + np.sum((second - second_prime) ** 2)
+        )
+        rhs = np.sqrt(2.0 / m) * distance
+        assert lhs <= rhs + 1e-12
