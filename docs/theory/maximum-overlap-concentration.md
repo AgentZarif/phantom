@@ -9,9 +9,7 @@ Let d=2^n and m=d/2. Let g:{0,1}^n->{-1,+1} be a uniformly random sign truth tab
 \[
 \widehat g(u)=d^{-1}\sum_y g(y)(-1)^{u\cdot y},\qquad q_g(u)=\widehat g(u)^2,
 \]
-
 and, for delta != 0,
-
 \[
 \beta_g(delta)=\sum_u\sqrt{q_g(u)q_g(u\oplus delta)}.
 \]
@@ -80,11 +78,11 @@ Thus beta is L-Lipschitz on the 2m-dimensional sign cube in Euclidean distance w
 
 Let M_m be a median of beta. The Hamming-cube concentration consequence of Harper's vertex-isoperimetric inequality states that for a subset A of the N-dimensional cube with uniform measure at least 1/2,
 \[
-\Pr[d_H(X,A)\ge r]\le \exp(-2r^2/N)
+\Pr[d_H(X,A)>r]\le \exp(-2r^2/N)
 \]
 (up to harmless integer-rounding at the boundary). Apply this with N=2m and A={beta<=M_m}. If beta(s,t)>M_m+epsilon, its Euclidean distance from every point of A is at least epsilon/L. Since Euclidean distance between sign vectors is 2 sqrt(d_H),
 \[
-d_H((s,t),A)\ge\frac{\epsilon^2}{4L^2}=\frac{\epsilon^2m}{8}.
+d_H((s,t),A)>\frac{\epsilon^2}{4L^2}=\frac{\epsilon^2m}{8}.
 \]
 The same argument for the lower tail uses A'={beta>=M_m}. Consequently, for fixed epsilon>0 and sufficiently large m,
 \[
@@ -107,7 +105,7 @@ for every fixed nonzero delta, where c_rho>0 is independent of n. Every nonzero 
 \[
 \boxed{\Pr_g[\beta_{\max}(g)>rho]\le(2^n-1)\exp(-c_{rho}2^{n-1})=o(1).}
 \]
-For example, the displayed constants above allow c_rho=(rho-2/pi)^4/1024 after increasing the lower threshold on n; any smaller positive constant is also valid.
+The displayed constants allow c_rho=(rho-2/pi)^4/1024 after increasing the lower threshold on n; any smaller positive constant is also valid.
 
 ## Corollary: a strong-game attack with a linear number of copies
 
