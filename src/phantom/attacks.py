@@ -107,7 +107,7 @@ def sample_hadamard_outcomes(
     if isinstance(count, bool) or not isinstance(count, int) or count <= 0:
         raise ValueError("count must be a positive integer")
     if not isinstance(rng, np.random.Generator):
-        raise ValueError("rng must be a numpy.random.Generator")
+        raise TypeError("rng must be a numpy.random.Generator")
     q = fourier_power_spectrum(n, f)
     noise = rng.choice(d, size=count, p=q)
     return np.bitwise_xor(noise, x)
