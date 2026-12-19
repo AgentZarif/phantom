@@ -1,0 +1,73 @@
+import numpy as np
+import pytest
+
+from phantom.attacks import (
+    fourier_power_spectrum,
+    hadamard_measurement_probabilities,
+    max_nontrivial_shift_overlap,
+    ml_decode_hadamard_outcomes,
+    sample_hadamard_outcomes,
+    shift_bhattacharyya_overlaps,
+)
+from phantom.states import binary_phase_state, hadamard_tensor
+
+
+def test_hadamard_measurement_distribution_matches_born_rule():
+    n = 3
+    x = 5
+
+    def f(y: int) -> int:
+        return (y * 5 + y.bit_count()) & 1
+
+    state = binary_phase_state(n, x, f)
+    amplitudes = hadamard_tensor(n) @ state
+    direct = np.abs(amplitudes) ** 2
+    formula = hadamard_measurement_probabilities(n, x, f)
+    assert np.allclose(direct, formula, atol=1e-12)
+    assert np.isclose(formula.sum(), 1.0, atol=1e-12)
+
+
+def test_fourier_power_spectrum_and_parseval_for_constant_function():
+    q = fourier_power_spectrum(3, lambda y: 0)
+    expected = np.zeros(8)
+    expected[0] = 1.0
+    assert np.allclose(q, expected, atol=1e-12)
+
+
+def test_bent_function_has_uniform_spectrum_and_unit_overlaps():
+    def bent(y: int) -> int:
+        return ((y >> 0) & 1) & ((y >> 1) & 1)
+
+    q = fourier_power_spectrum(2, bent)
+    assert np.allclose(q, np.full(4, 0.25), atol=1e-12)
+    overlaps = shift_bhattacharyya_overlaps(q)
+    assert np.allclose(overlaps, np.ones(4), atol=1e-12)
+    assert np.isclose(max_nontrivial_shift_overlap(q), 1.0, atol=1e-12)
+
+
+def test_shift_overlaps_match_direct_definition():
+    q = np.array([0.05, 0.15, 0.3, 0.5], dtype=np.float64)
+    computed = shift_bhattacharyya_overlaps(q)
+    direct = np.array(
+        [sum(np.sqrt(q[u] * q[u ^ delta]) for u in range(4)) for delta in range(4)]
+    )
+    assert np.allclose(computed, direct, atol=1e-12)
+    assert np.all(computed <= 1.0 + 1e-12)
+    assert np.isclose(computed[0], 1.0, atol=1e-12)
+
+
+def test_mle_recovers_when_measurement_noise_is_zero():
+    n = 3
+    x = 6
+    outcomes = [x, x, x]
+    assert ml_decode_hadamard_outcomes(n, outcomes, lambda y: 0) == x
+
+
+def test_sampling_and_validation():
+    rng = np.random.default_rng(17)
+    outcomes = sample_hadamard_outcomes(2, 2, lambda y: 0, 10, rng)
+    assert np.all(outcomes == 2)
+    with pytest.raises(ValueError):
+        ml_decode_hadamard_outcomes(2, [], lambda y: 0)
+    with pytest.raises(ValueError):
+        shift_bhattacharyya_overlaps(np.array([0.2, 0.2]))
