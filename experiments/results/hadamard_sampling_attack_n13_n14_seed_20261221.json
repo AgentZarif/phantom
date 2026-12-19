@@ -1,0 +1,13 @@
+{
+  "experiment":"hadamard_sampling_ml",
+  "function_ensemble":"uniform random Boolean truth table",
+  "multipliers":[1,2,3],
+  "recipient_decoder":"full-spectrum maximum likelihood after f disclosure",
+  "results":[
+    {"dimension":8192,"mean_beta_max":0.6581273635228475,"median_beta_max":0.6579880714416504,"ml_success":{"13":0.6333333333333333,"26":1.0,"39":1.0},"n":13,"q95_beta_max":0.6639244794845581,"trials":30},
+    {"dimension":16384,"mean_beta_max":0.653036520878474,"median_beta_max":0.6527748107910156,"ml_success":{"14":0.8666666666666667,"28":1.0,"42":1.0},"n":14,"q95_beta_max":0.6588483631610871,"trials":30}
+  ],
+  "seed":20261221,
+  "splitter_measurement":"Hadamard basis, independently on each copy",
+  "warning":"Finite-size evidence only; decoder uses exponential classical computation."
+}
