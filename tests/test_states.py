@@ -17,7 +17,9 @@ def test_hadamard_tensor_is_unitary_for_small_n():
 
 
 def test_binary_phase_states_are_normalized_and_orthogonal():
-    f = lambda y: (y * 3 + y.bit_count()) & 1
+    def f(y: int) -> int:
+        return (y * 3 + y.bit_count()) & 1
+
     for n in range(4):
         states = [binary_phase_state(n, x, f) for x in range(1 << n)]
         gram = np.array([[np.vdot(a, b) for b in states] for a in states])
@@ -25,7 +27,9 @@ def test_binary_phase_states_are_normalized_and_orthogonal():
 
 
 def test_honest_decoder_recovers_every_message_for_small_n():
-    f = lambda y: (y ^ (y >> 1)).bit_count() & 1
+    def f(y: int) -> int:
+        return (y ^ (y >> 1)).bit_count() & 1
+
     for n in range(4):
         for x in range(1 << n):
             encoded = binary_phase_state(n, x, f)
