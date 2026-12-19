@@ -6,6 +6,7 @@ Dense arrays are exponentially sized in n and intended only for small n.
 from __future__ import annotations
 
 from collections.abc import Callable
+
 import numpy as np
 
 BitFunction = Callable[[int], int]
