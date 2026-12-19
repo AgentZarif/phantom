@@ -1,74 +1,64 @@
 # Research question and theorem targets
 
-## Working title
+## Research question
 
-**Strong multi-copy unclonability for binary-phase quantum encryption**
+What is the strongest multi-copy unclonability guarantee that can hold for binary-phase ciphertext states when the encoding description is disclosed after splitting?
 
-## Candidate encoding family
-
-Let n >= 1, let x be uniformly sampled from {0,1}^n, and let f : {0,1}^n -> {0,1} be sampled from a specified ensemble F_n. Define
+For a Boolean f:{0,1}^n->{0,1} and message x, define
 
 \[
-|\psi_x^f\rangle = 2^{-n/2}\sum_{y\in\{0,1\}^n}
-(-1)^{f(y)+x\cdot y}|y\rangle
-= U_f H^{\otimes n}|x\rangle,
+|\psi_x^f\rangle=2^{-n/2}\sum_y(-1)^{f(y)+x\cdot y}|y\rangle
+=U_fH^{\otimes n}|x\rangle.
 \]
 
-where
+The splitter receives t identical copies before f is disclosed, distributes information among t+1 recipients, and then all recipients learn f. They win if all independently recover x.
 
-\[
-U_f=\sum_{y\in\{0,1\}^n}(-1)^{f(y)}|y\rangle\langle y|.
-\]
+## Result now targeted by PHANTOM
 
-An honest recipient who learns f recovers x by applying H^{tensor n} U_f^dagger and measuring in the computational basis.
+For a uniformly random full truth table f, the Hadamard-sampling splitter measures each copy in the Hadamard basis and broadcasts the outcomes. Once f is disclosed, the recipients perform a common full-spectrum maximum-likelihood decoder.
 
-## Primary game: strong t-to-(t+1) joint-recovery game
+The associated shift-overlap beta_f(delta) has an exact total-variation representation. Its expectation for each fixed nonzero delta tends to 2/pi. A Lipschitz estimate plus Hamming-cube isoperimetry gives a high-probability upper bound on the maximum overlap over all nonzero shifts. The proof draft in docs/theory/maximum-overlap-concentration.md concludes that O(n) copies suffice for joint recovery with probability 1-o(1).
 
-1. The challenger samples x uniformly from {0,1}^n and f from F_n.
-2. The challenger prepares t identical copies of |psi_x^f>.
-3. A splitter, which has not received f or x, applies an arbitrary CPTP map to distribute quantum registers among t+1 recipients. It may establish entanglement among those registers before distribution.
-4. Once distribution is complete, every recipient receives the complete classical description f (or the full key/description in a separately specified keyed variant).
-5. Recipients cannot communicate after distribution. Each performs a local decoding procedure and outputs a guess x_i.
-6. All recipients win only when x_1 = ... = x_(t+1) = x.
+This conclusion is restricted to an information-theoretic strong game with a uniformly random full truth-table description and unbounded recipient computation.
 
-For fixed n,t,F_n, define the optimal all-recipient joint-recovery probability as the supremum over the allowed splitting channels and local description-dependent POVMs:
-\[
-\omega_{n,t}^{strong}(F_n)
-=\sup_{\Phi,\{M^{f,i}_z\}}
-\mathbb{E}_{x,f}\Pr[\forall i\in[t+1],\ \hat x_i=x].
-\]
+## The unresolved cryptographic question
 
-A trivial strategy can forward the t inputs to t recipients and let the last recipient guess, achieving 2^-n. We seek an upper bound negligible in n for a stated growth rate of t; a near-ideal 2^-n times a polynomial factor would be stronger. Do not assume such a bound is true.
+The motivating construction in the literature uses succinct post-quantum pseudorandom functions. A PRF key is short, and a QPT recipient can evaluate the keyed function, but the present maximum-likelihood decoder requires an exponentially large Fourier spectrum and exhaustive search. QPT pseudorandomness does not imply that an exponential-time statistic has the random-function distribution.
 
-## Models that must remain separate
+The next question is therefore:
 
-**A. Strong/full-description model.** After the split, recipients receive the complete description f. In the information-theoretic version, they may be computationally unbounded. A truth table is mathematically clean but not succinct. A compact-key model is separate: recipients learn a seed k for f_k and are restricted to a specified QPT class.
+**Can the strong-game attack be made efficient for a succinct keyed family, or can one prove a QPT security bound despite full key disclosure?**
 
-**B. Oracle model.** Recipients do not receive f; after the split they receive oracle access to U_f and U_f^dagger. Each may make at most q adaptive queries. The one-query case is the principal proven baseline in the ITCS 2026 paper. Increasing q is not equivalent to revealing the full description.
+A useful result could be:
+- an efficient decoder using polynomially many key evaluations;
+- a reduction from decoding success to a specified computational assumption;
+- a theorem separating unbounded truth-table disclosure from compact-key QPT disclosure;
+- a new strong-game upper bound for an explicitly stated compact-key family;
+- an attack or no-go result that rules out a proposed proof route.
 
-**C. Bounded-query model.** Same as B but with explicit q(n,t). Treat this independently from A.
+## Separate models
 
-**D. Efficient compact-key model.** The function is generated by a succinct family f_k; the key k is revealed after the split. Recipients are uniform QPT algorithms. The family’s security assumption (post-quantum PRF, pseudorandom unitary, or another primitive) must be recorded explicitly.
+1. Full truth-table model: recipients obtain all 2^n function values and may be unbounded. The current attack applies here.
+2. Compact-key model: recipients obtain a seed k for f_k and are QPT. This remains open for PHANTOM.
+3. Oracle model: recipients receive U_f and U_f^dagger query access. Every query budget and adaptivity rule must be explicit.
 
-## Main question
+Never treat these models as equivalent.
 
-For the binary-phase family, can one establish a nontrivial upper bound on omega_strong(n,t) for t growing polynomially with n, or construct an explicit attack that makes joint recovery non-negligible? The first target may be smaller: exact small cases, t=2, restricted attack models, or a strong-game t=1 theorem.
+## Formal strong t-to-(t+1) game
 
-## Workable theorem targets
+1. Sample x uniformly from {0,1}^n and f from a stated ensemble F_n.
+2. Prepare t identical copies of |psi_x^f>.
+3. A splitter, initially ignorant of x and f, applies an arbitrary channel and distributes outputs among t+1 isolated recipients.
+4. After distribution, recipients receive the declared representation of f: full truth table, circuit, compact key, or oracle interface.
+5. Recipients cannot communicate after distribution; each outputs x_i.
+6. The joint win event is x_1=...=x_(t+1)=x.
 
-- T1: prove a rigorous bound for strong-description security at t=1 or t=2 beyond the trivial strategy.
-- T2: extend the one-query oracle bound to a nontrivial q>1 regime with explicit dependence on q,t,n.
-- T3: prove a reduction from full-description/compact-key security to a tractable operator or monogamy inequality, with quantified loss.
-- T4: exhibit a splitting strategy or prove that a natural extension of the one-query method cannot yield the desired strong bound.
-
-## What counts as a contribution
-
-A rigorous theorem, rigorously verified counterexample, useful reduction/no-go theorem, or exact small-instance characterization plus a carefully delimited conjecture. A simulation plot alone is not a cryptographic result.
+Every result must specify who is computationally bounded, what representation of f is revealed, and whether the function description is succinct.
 
 ## Non-goals
 
-- Claiming to solve P versus NP.
+- Claiming P=NP has been resolved.
 - Claiming all cryptography survives P=NP.
-- Using the ordinary no-cloning theorem as a substitute for joint message-recovery security.
-- Claiming strong and oracle models are identical.
-- Rebranding known arbitrary-message single-use or compiler-based multi-copy results as new.
+- Claiming multi-copy unclonable cryptography is new.
+- Treating ordinary state-cloning fidelity as equivalent to joint message recovery.
+- Claiming the current exponential-time decoder breaks a QPT PRF construction.
